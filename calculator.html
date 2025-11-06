@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Background Calculator</title>
+
+    <!-- Google Font for the sleek look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- The CSS for styling, image background, and VFX -->
+    <style>
+        :root {
+            /* Color Palette from the new Image */
+            --calc-bg: #1C1C29; /* The dark calculator body */
+            --btn-bg: #272B33; /* Dark number buttons */
+            --btn-text: #FFFFFF;
+            --btn-action-bg: #FF5757; /* Red (AC) */
+            --btn-operator-bg: #FF9F0A; /* Orange */
+            --btn-equals-bg: #32D74B; /* Green */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            
+            /* --- THIS IS THE BACKGROUND IMAGE --- */
+            background-image: url('https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1471&q=80');
+            background-size: cover; /* Makes the image cover the whole screen */
+            background-position: center;
+            overflow: hidden;
+        }
+
+        .calculator {
+            width: 340px;
+            background-color: var(--calc-bg);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+
+            /* --- VFX: Fade-in Animation on Load --- */
+            animation: fadeIn 1s ease-out;
+        }
+
+        /* The Display Screen */
+        #display {
+            width: 100%;
+            height: 90px;
+            border: none;
+            background-color: transparent;
+            color: white;
+            text-align: right;
+            font-size: 3.5rem;
+            font-weight: 300;
+            padding: 0 10px;
+            margin-bottom: 20px;
+            pointer-events: none;
+        }
+
+        .keys {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px; /* Spacing between buttons */
+        }
+
+        button {
+            height: 65px;
+            width: 65px;
+            border-radius: 50%; /* Makes buttons circular */
+            border: none;
+            background-color: var(--btn-bg);
+            color: var(--btn-text);
+            font-size: 1.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            outline: none;
+            
+            /* --- VFX: Smooth Transition for Hover and Active States --- */
+            transition: all 0.15s ease;
+        }
+
+        button:hover {
+            /* --- VFX: Make button slightly brighter on hover --- */
+            filter: brightness(1.2);
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            /* --- VFX: Button presses down on click --- */
+            transform: translateY(1px);
+            filter: brightness(0.9);
+        }
+
+        /* Specific Button Styles from the Image */
+        .btn-action {
+            background-color: var(--btn-action-bg);
+            color: white;
+        }
+
+        .btn-operator {
+            background-color: var(--btn-operator-bg);
+            color: white;
+        }
+
+        #equals {
+            background-color: var(--btn-equals-bg);
+            color: white;
+        }
+
+        /* Style for the wide "0" button */
+        #zero {
+            grid-column: span 2; /* Makes the button take up 2 columns */
+            width: 100%;
+            border-radius: 35px; /* Pill shape */
+        }
+
+        /* Keyframe animation for the calculator loading effect */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- The HTML Structure for the Calculator -->
+    <div class="calculator">
+        <input type="text" id="display" readonly>
+        <div class="keys">
+            <!-- Row 1 -->
+            <button class="btn-action" onclick="clearDisplay()">AC</button>
+            <button class="btn-operator" onclick="appendToDisplay('%')">%</button>
+            <button class="btn-operator" onclick="appendToDisplay('/')">÷</button>
+            <button class="btn-operator" onclick="appendToDisplay('*')">×</button>
+            
+            <!-- Row 2 -->
+            <button onclick="appendToDisplay('7')">7</button>
+            <button onclick="appendToDisplay('8')">8</button>
+            <button onclick="appendToDisplay('9')">9</button>
+            <button class="btn-operator" onclick="appendToDisplay('-')">−</button>
+            
+            <!-- Row 3 -->
+            <button onclick="appendToDisplay('4')">4</button>
+            <button onclick="appendToDisplay('5')">5</button>
+            <button onclick="appendToDisplay('6')">6</button>
+            <button class="btn-operator" onclick="appendToDisplay('+')">+</button>
+            
+            <!-- Row 4 -->
+            <button onclick="appendToDisplay('1')">1</button>
+            <button onclick="appendToDisplay('2')">2</button>
+            <button onclick="appendToDisplay('3')">3</button>
+            <button id="equals" onclick="calculateResult()">=</button>
+            
+            <!-- Row 5 (This layout is exactly like the image) -->
+            <button id="zero" onclick="appendToDisplay('0')">0</button>
+            <button onclick="appendToDisplay('.')">.</button>
+        </div>
+    </div>
+
+    <!-- The JavaScript to make it work -->
+    <script>
+        const display = document.getElementById('display');
+
+        function appendToDisplay(input) {
+            display.value += input;
+        }
+
+        function clearDisplay() {
+            display.value = "";
+        }
+
+        function calculateResult() {
+            try {
+                // First, replace the visual symbols with actual math operators
+                let expression = display.value.replace(/×/g, '*').replace(/÷/g, '/');
+                
+                // Use eval() to calculate the result
+                display.value = eval(expression);
+            } catch (error) {
+                // If there's an error in the expression, show "Error"
+                display.value = "Error";
+            }
+        }
+    </script>
+
+</body>
+</html>
